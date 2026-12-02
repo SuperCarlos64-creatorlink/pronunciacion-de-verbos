@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Pronunciación de Verbos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --surface: #ffffff;
+        --surface-2: #efece4;
+        --ink: #1c2420;
+        --ink-soft: #4c5751;
+        --line: #ddd8cc;
+        --accent: #0e6e5c;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefe9;
+        --warm: #e8a33d;
+        --warm-soft: #fbeed3;
+        --good: #1e7d46;
+        --good-soft: #dcf2e3;
+        --bad: #b3402e;
+        --bad-soft: #f9e0da;
+        --radius: 14px;
+        --shadow: 0 2px 10px rgba(28, 36, 32, .08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141816;
+          --surface: #1e2421;
+          --surface-2: #262d29;
+          --ink: #eef1ee;
+          --ink-soft: #a9b4ad;
+          --line: #39423d;
+          --accent: #2fae8f;
+          --accent-ink: #0c1512;
+          --accent-soft: #173b32;
+          --warm: #e8a33d;
+          --warm-soft: #3d2f14;
+          --good: #57c785;
+          --good-soft: #173526;
+          --bad: #e07a63;
+          --bad-soft: #3d201a;
+          --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Lexend", system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      button, select, input { font: inherit; min-height: 2.75rem; }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      header.hero { padding: 12px 0 4px; }
+      header.hero h1 {
+        font-family: "Fraunces", serif;
+        font-weight: 900;
+        font-size: clamp(1.9rem, 6vw, 3rem);
+        line-height: 1.05;
+        margin: 0 0 8px;
+        letter-spacing: -0.01em;
+      }
+      header.hero p { margin: 0; color: var(--ink-soft); max-width: 56ch; }
+
+      /* ---------- Controls ---------- */
+      .controls {
+        display: flex; flex-wrap: wrap; gap: 14px 22px;
+        margin: 22px 0 18px; align-items: flex-end;
+      }
+      .control-group { display: flex; flex-direction: column; gap: 7px; }
+      .control-group > span {
+        font-size: .78rem; font-weight: 700; letter-spacing: .06em;
+        text-transform: uppercase; color: var(--ink-soft);
+      }
+      .seg { display: flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+      .seg button {
+        border: 0; background: transparent; color: var(--ink-soft);
+        border-radius: 999px; padding: 6px 16px; cursor: pointer; font-weight: 600;
+        min-height: 2.5rem;
+      }
+      .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+      .seg button:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+      .chips button {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 500;
+        min-height: 2.5rem;
+      }
+      .chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+      /* ---------- Practice card ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 20px; box-shadow: var(--shadow);
+        padding: 26px 22px 22px; text-align: center;
+      }
+      .card .meta {
+        display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+      }
+      .tag {
+        font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+      }
+      .tag.type { background: var(--accent-soft); color: var(--accent); }
+      .tag.form { background: var(--warm-soft); color: #8a5c10; }
+      @media (prefers-color-scheme: dark) { .tag.form { color: var(--warm); } }
+      .card .spanish { color: var(--ink-soft); font-size: 1.02rem; margin: 0; }
+      .card .word {
+        font-family: "Fraunces", serif; font-weight: 900;
+        font-size: clamp(2.6rem, 11vw, 4.4rem); line-height: 1.1;
+        margin: 6px 0 2px; overflow-wrap: break-word;
+      }
+      .card .base { color: var(--ink-soft); margin: 0 0 18px; font-size: .98rem; }
+      .card .base strong { color: var(--ink); }
+
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 12px; padding: 10px 18px; cursor: pointer; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 9px; min-height: 3rem;
+      }
+      .btn svg { width: 20px; height: 20px; flex: none; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.mic { background: var(--warm); border-color: var(--warm); color: #241a05; }
+      .btn.mic.listening { background: var(--bad); border-color: var(--bad); color: #fff; animation: pulse 1.1s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+      @media (prefers-reduced-motion: reduce) { .btn.mic.listening { animation: none; } }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+      .feedback {
+        margin: 18px auto 0; max-width: 52ch; border-radius: 12px;
+        padding: 12px 16px; font-weight: 500; display: none;
+      }
+      .feedback.show { display: block; }
+      .feedback.good { background: var(--good-soft); color: var(--good); }
+      .feedback.bad { background: var(--bad-soft); color: var(--bad); }
+      .feedback.neutral { background: var(--surface-2); color: var(--ink-soft); }
+      .feedback .heard { display: block; font-size: .9rem; margin-top: 3px; opacity: .85; }
+
+      .nav-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; margin-top: 20px; flex-wrap: wrap;
+      }
+      @media (max-width: 560px) {
+        .nav-row .btn { flex: 1 1 30%; justify-content: center; padding: 10px 8px; }
+        .nav-row .counter { order: 4; flex-basis: 100%; text-align: center; }
+      }
+      .nav-row .counter { color: var(--ink-soft); font-weight: 600; font-size: .95rem; }
+      .score {
+        margin-top: 14px; color: var(--ink-soft); font-size: .95rem;
+      }
+      .score strong { color: var(--ink); }
+
+      .speed-row {
+        display: flex; align-items: center; gap: 10px; justify-content: center;
+        margin-top: 16px; color: var(--ink-soft); font-size: .92rem; flex-wrap: wrap;
+      }
+      .speed-row input[type="range"] { width: 150px; min-height: 2.25rem; accent-color: var(--accent); }
+
+      /* ---------- Add your own verb ---------- */
+      section.add { margin-top: 38px; }
+      section.add h2 {
+        font-family: "Fraunces", serif; font-weight: 700;
+        font-size: 1.55rem; margin: 0 0 4px;
+      }
+      section.add > p { color: var(--ink-soft); margin: 0 0 14px; }
+      section.add > p strong { color: var(--ink); }
+      .add-form {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 20px; box-shadow: var(--shadow); padding: 20px;
+      }
+      .add-grid {
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+      .add-grid label {
+        display: flex; flex-direction: column; gap: 6px;
+        font-size: .78rem; font-weight: 700; letter-spacing: .05em;
+        text-transform: uppercase; color: var(--ink-soft);
+      }
+      .add-grid input, .add-grid select {
+        padding: 10px 12px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-size: 1rem; font-weight: 500; letter-spacing: normal; text-transform: none;
+        width: 100%;
+      }
+      section.add.quick { margin-top: 26px; }
+      .quick-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .quick-row input {
+        flex: 1 1 220px; padding: 11px 14px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-size: 1.05rem; font-weight: 500; width: 100%;
+      }
+      .quick-note { color: var(--ink-soft); font-size: .9rem; margin: 10px 0 0; }
+      .quick-note strong { color: var(--ink); }
+      .quick-msg-wrap { margin-top: 10px; min-height: 1.2em; }
+      .add-actions { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+      .add-msg { font-weight: 600; }
+      .add-msg.ok { color: var(--good); }
+      .add-msg.err { color: var(--bad); }
+      .remove-btn {
+        border: 1px solid var(--line); background: transparent; color: var(--bad);
+        border-radius: 999px; padding: 3px 10px; font-size: .74rem; font-weight: 700;
+        cursor: pointer; min-height: 2rem; margin-left: 8px; vertical-align: middle;
+      }
+
+      /* ---------- List ---------- */
+      section.list { margin-top: 38px; }
+      section.list h2 {
+        font-family: "Fraunces", serif; font-weight: 700;
+        font-size: 1.55rem; margin: 0 0 4px;
+      }
+      section.list > p { color: var(--ink-soft); margin: 0 0 14px; }
+      .search { margin-bottom: 14px; }
+      .search input {
+        width: 100%; padding: 11px 15px; border-radius: 12px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      }
+      .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+      table { border-collapse: collapse; width: 100%; min-width: 640px; }
+      th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+      th { font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); background: var(--surface-2); }
+      tr:last-child td { border-bottom: 0; }
+      td .cell { display: flex; align-items: center; gap: 7px; }
+      td .word-cell { font-weight: 600; }
+      .mini-listen {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--accent);
+        width: 2.25rem; height: 2.25rem; min-height: 2.25rem; border-radius: 9px;
+        display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; padding: 0;
+      }
+      .mini-listen svg { width: 16px; height: 16px; }
+      .pill {
+        font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+      }
+      .pill.reg { background: var(--surface-2); color: var(--ink-soft); }
+      .pill.irr { background: var(--accent-soft); color: var(--accent); }
+      .empty { padding: 22px; text-align: center; color: var(--ink-soft); }
+      footer { margin-top: 34px; color: var(--ink-soft); font-size: .88rem; }
+
+      /* Phone: the table becomes stacked cards, no sideways scrolling */
+      @media (max-width: 680px) {
+        .table-scroll { overflow-x: visible; border: 0; background: transparent; }
+        table { min-width: 0; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        thead { display: none; }
+        tr {
+          background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); padding: 8px 14px; margin-bottom: 12px;
+          box-shadow: var(--shadow);
+        }
+        td { border-bottom: 1px dashed var(--line); padding: 9px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        tr td:last-child { border-bottom: 0; }
+        td::before {
+          content: attr(data-label);
+          font-size: .74rem; font-weight: 700; letter-spacing: .06em;
+          text-transform: uppercase; color: var(--ink-soft); flex: none;
+        }
+        td .cell { justify-content: flex-end; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1>Pronunciación de Verbos</h1>
+        <p>Escucha cómo se pronuncia cada verbo en inglés, repítelo en voz alta con el micrófono y la página te dice si lo dijiste bien. Practica el infinitivo, el pasado, el participio y el gerundio, con verbos regulares e irregulares.</p>
+      </header>
+
+      <section class="add quick">
+        <h2>Escribe tu verbo</h2>
+        <p>Tú escribes el verbo que quieras practicar, como viene en tu hoja: el infinitivo y el pasado separados por una coma — por ejemplo <strong>open, opened</strong> — y se agrega a la tarjeta de práctica y a la lista de abajo.</p>
+        <div class="add-form">
+          <div class="quick-row">
+            <input type="text" id="quickVerb" placeholder="open, opened" autocomplete="off" autocapitalize="none" aria-label="Escribe tu verbo y su pasado, por ejemplo open, opened" />
+            <button type="button" class="btn primary" id="quickAdd">+ Agregar</button>
+          </div>
+          <p class="quick-note">El participio se pone igual que el pasado y el gerundio se completa solo con <strong>-ing</strong>. Si el pasado no termina en <strong>-ed</strong>, se marca como irregular. Para escribir todas las formas a mano, usa el formulario completo más abajo.</p>
+          <div class="quick-msg-wrap"><span class="add-msg" id="quickMsg" role="status" aria-live="polite"></span></div>
+        </div>
+      </section>
+
+      <div class="controls">
+        <div class="control-group">
+          <span>Tipo de verbo</span>
+          <div class="seg" role="group" aria-label="Tipo de verbo">
+            <button type="button" data-type="all" aria-pressed="true">Todos</button>
+            <button type="button" data-type="regular" aria-pressed="false">Regulares</button>
+            <button type="button" data-type="irregular" aria-pressed="false">Irregulares</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span>Forma a practicar</span>
+          <div class="chips" role="group" aria-label="Forma del verbo">
+            <button type="button" data-form="base" aria-pressed="true">Infinitivo</button>
+            <button type="button" data-form="past" aria-pressed="false">Pasado</button>
+            <button type="button" data-form="participle" aria-pressed="false">Participio</button>
+            <button type="button" data-form="gerund" aria-pressed="false">Gerundio (-ing)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="card">
+        <div class="meta">
+          <span class="tag type" id="tagType">Irregular</span>
+          <span class="tag form" id="tagForm">Infinitivo</span>
+        </div>
+        <p class="spanish" id="cardSpanish">dormir</p>
+        <p class="word" id="cardWord">sleep</p>
+        <p class="base" id="cardBase"></p>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="btnListen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
+            Escuchar
+          </button>
+          <button type="button" class="btn" id="btnSlow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            Lento
+          </button>
+          <button type="button" class="btn mic" id="btnMic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+            <span id="micLabel">Hablar y probar</span>
+          </button>
+        </div>
+
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+        <div class="speed-row">
+          <label for="speed">Velocidad de la voz</label>
+          <input type="range" id="speed" min="0.5" max="1.2" step="0.1" value="0.9" />
+          <span id="speedVal">0.9×</span>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn" id="btnPrev">← Anterior</button>
+          <span class="counter" id="counter">1 / 54</span>
+          <button type="button" class="btn" id="btnShuffle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+            Aleatorio
+          </button>
+          <button type="button" class="btn" id="btnNext">Siguiente →</button>
+        </div>
+
+        <p class="score" id="score">Aciertos: <strong>0</strong> · Intentos: <strong>0</strong></p>
+      </div>
+
+      <section class="add">
+        <h2>Agregar con todos los campos</h2>
+        <p>Si quieres escribir también el participio, el gerundio y el significado, llena los campos: el verbo se suma a la tarjeta de práctica y a la lista de abajo. Si dejas vacío el participio, se usa el mismo pasado; y el gerundio se completa solo con la terminación <strong>-ing</strong>.</p>
+        <form class="add-form" id="addForm">
+          <div class="add-grid">
+            <label>Infinitivo
+              <input type="text" id="fBase" placeholder="open" autocomplete="off" autocapitalize="none" />
+            </label>
+            <label>Pasado
+              <input type="text" id="fPast" placeholder="opened" autocomplete="off" autocapitalize="none" />
+            </label>
+            <label>Participio
+              <input type="text" id="fPart" placeholder="opened" autocomplete="off" autocapitalize="none" />
+            </label>
+            <label>Gerundio (-ing)
+              <input type="text" id="fGerund" placeholder="opening" autocomplete="off" autocapitalize="none" />
+            </label>
+            <label>Español
+              <input type="text" id="fSpanish" placeholder="abrir" autocomplete="off" />
+            </label>
+            <label>Tipo
+              <select id="fType">
+                <option value="reg">Regular</option>
+                <option value="irr">Irregular</option>
+              </select>
+            </label>
+          </div>
+          <div class="add-actions">
+            <button type="submit" class="btn primary">+ Agregar verbo</button>
+            <span class="add-msg" id="addMsg" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="list">
+        <h2>Lista de verbos</h2>
+        <p>La misma tabla de tu hoja: infinitivo, pasado, participio, gerundio y significado. Toca el altavoz de cualquier palabra para escucharla.</p>
+        <div class="search">
+          <input type="search" id="search" placeholder="Buscar un verbo… (ej. go, dormir, write)" aria-label="Buscar un verbo" />
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Infinitivo</th>
+                <th>Pasado</th>
+                <th>Participio</th>
+                <th>Gerundio</th>
+                <th>Español</th>
+                <th>Tipo</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <p class="empty" id="emptyMsg" hidden>Ningún verbo coincide con tu búsqueda.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p>El botón de micrófono usa el reconocimiento de voz del navegador: funciona mejor en Chrome y necesita que aceptes el permiso de micrófono. Si tu navegador no lo soporta, igual puedes practicar escuchando y repitiendo en voz alta.</p>
+      </footer>
+    </div>
+
+    <script>
+      // type: "irr" irregular, "reg" regular
+      var VERBS = [
+        // ---- Irregulares ----
+        { b:"be", p:"was / were", pp:"been", g:"being", es:"ser / estar", t:"irr" },
+        { b:"become", p:"became", pp:"become", g:"becoming", es:"llegar a ser", t:"irr" },
+        { b:"begin", p:"began", pp:"begun", g:"beginning", es:"empezar", t:"irr" },
+        { b:"break", p:"broke", pp:"broken", g:"breaking", es:"romper", t:"irr" },
+        { b:"bring", p:"brought", pp:"brought", g:"bringing", es:"traer", t:"irr" },
+        { b:"buy", p:"bought", pp:"bought", g:"buying", es:"comprar", t:"irr" },
+        { b:"catch", p:"caught", pp:"caught", g:"catching", es:"atrapar", t:"irr" },
+        { b:"choose", p:"chose", pp:"chosen", g:"choosing", es:"elegir", t:"irr" },
+        { b:"come", p:"came", pp:"come", g:"coming", es:"venir", t:"irr" },
+        { b:"do", p:"did", pp:"done", g:"doing", es:"hacer", t:"irr" },
+        { b:"drink", p:"drank", pp:"drunk", g:"drinking", es:"beber / tomar", t:"irr" },
+        { b:"drive", p:"drove", pp:"driven", g:"driving", es:"conducir", t:"irr" },
+        { b:"eat", p:"ate", pp:"eaten", g:"eating", es:"comer", t:"irr" },
+        { b:"feel", p:"felt", pp:"felt", g:"feeling", es:"sentir", t:"irr" },
+        { b:"find", p:"found", pp:"found", g:"finding", es:"encontrar", t:"irr" },
+        { b:"fly", p:"flew", pp:"flown", g:"flying", es:"volar", t:"irr" },
+        { b:"forget", p:"forgot", pp:"forgotten", g:"forgetting", es:"olvidar", t:"irr" },
+        { b:"get", p:"got", pp:"gotten", g:"getting", es:"obtener / conseguir", t:"irr" },
+        { b:"give", p:"gave", pp:"given", g:"giving", es:"dar", t:"irr" },
+        { b:"go", p:"went", pp:"gone", g:"going", es:"ir", t:"irr" },
+        { b:"have", p:"had", pp:"had", g:"having", es:"tener", t:"irr" },
+        { b:"know", p:"knew", pp:"known", g:"knowing", es:"saber / conocer", t:"irr" },
+        { b:"leave", p:"left", pp:"left", g:"leaving", es:"salir / dejar", t:"irr" },
+        { b:"make", p:"made", pp:"made", g:"making", es:"hacer / fabricar", t:"irr" },
+        { b:"read", p:"read", pp:"read", g:"reading", es:"leer", t:"irr" },
+        { b:"run", p:"ran", pp:"run", g:"running", es:"correr", t:"irr" },
+        { b:"say", p:"said", pp:"said", g:"saying", es:"decir", t:"irr" },
+        { b:"see", p:"saw", pp:"seen", g:"seeing", es:"ver", t:"irr" },
+        { b:"sing", p:"sang", pp:"sung", g:"singing", es:"cantar", t:"irr" },
+        { b:"sit", p:"sat", pp:"sat", g:"sitting", es:"sentarse", t:"irr" },
+        { b:"sleep", p:"slept", pp:"slept", g:"sleeping", es:"dormir", t:"irr" },
+        { b:"speak", p:"spoke", pp:"spoken", g:"speaking", es:"hablar", t:"irr" },
+        { b:"swim", p:"swam", pp:"swum", g:"swimming", es:"nadar", t:"irr" },
+        { b:"take", p:"took", pp:"taken", g:"taking", es:"tomar / llevar", t:"irr" },
+        { b:"teach", p:"taught", pp:"taught", g:"teaching", es:"enseñar", t:"irr" },
+        { b:"tell", p:"told", pp:"told", g:"telling", es:"contar / decir", t:"irr" },
+        { b:"think", p:"thought", pp:"thought", g:"thinking", es:"pensar", t:"irr" },
+        { b:"understand", p:"understood", pp:"understood", g:"understanding", es:"entender", t:"irr" },
+        { b:"win", p:"won", pp:"won", g:"winning", es:"ganar", t:"irr" },
+        { b:"write", p:"wrote", pp:"written", g:"writing", es:"escribir", t:"irr" },
+        // ---- Regulares ----
+        { b:"ask", p:"asked", pp:"asked", g:"asking", es:"preguntar", t:"reg" },
+        { b:"call", p:"called", pp:"called", g:"calling", es:"llamar", t:"reg" },
+        { b:"clean", p:"cleaned", pp:"cleaned", g:"cleaning", es:"limpiar", t:"reg" },
+        { b:"close", p:"closed", pp:"closed", g:"closing", es:"cerrar", t:"reg" },
+        { b:"cook", p:"cooked", pp:"cooked", g:"cooking", es:"cocinar", t:"reg" },
+        { b:"dance", p:"danced", pp:"danced", g:"dancing", es:"bailar", t:"reg" },
+        { b:"help", p:"helped", pp:"helped", g:"helping", es:"ayudar", t:"reg" },
+        { b:"jump", p:"jumped", pp:"jumped", g:"jumping", es:"saltar", t:"reg" },
+        { b:"learn", p:"learned", pp:"learned", g:"learning", es:"aprender", t:"reg" },
+        { b:"listen", p:"listened", pp:"listened", g:"listening", es:"escuchar", t:"reg" },
+        { b:"live", p:"lived", pp:"lived", g:"living", es:"vivir", t:"reg" },
+        { b:"look", p:"looked", pp:"looked", g:"looking", es:"mirar", t:"reg" },
+        { b:"love", p:"loved", pp:"loved", g:"loving", es:"amar", t:"reg" },
+        { b:"need", p:"needed", pp:"needed", g:"needing", es:"necesitar", t:"reg" },
+        { b:"open", p:"opened", pp:"opened", g:"opening", es:"abrir", t:"reg" },
+        { b:"play", p:"played", pp:"played", g:"playing", es:"jugar / tocar", t:"reg" },
+        { b:"rain", p:"rained", pp:"rained", g:"raining", es:"llover", t:"reg" },
+        { b:"start", p:"started", pp:"started", g:"starting", es:"comenzar", t:"reg" },
+        { b:"stop", p:"stopped", pp:"stopped", g:"stopping", es:"parar / detenerse", t:"reg" },
+        { b:"study", p:"studied", pp:"studied", g:"studying", es:"estudiar", t:"reg" },
+        { b:"talk", p:"talked", pp:"talked", g:"talking", es:"hablar / conversar", t:"reg" },
+        { b:"travel", p:"traveled", pp:"traveled", g:"traveling", es:"viajar", t:"reg" },
+        { b:"visit", p:"visited", pp:"visited", g:"visiting", es:"visitar", t:"reg" },
+        { b:"wait", p:"waited", pp:"waited", g:"waiting", es:"esperar", t:"reg" },
+        { b:"walk", p:"walked", pp:"walked", g:"walking", es:"caminar", t:"reg" },
+        { b:"want", p:"wanted", pp:"wanted", g:"wanting", es:"querer", t:"reg" },
+        { b:"wash", p:"washed", pp:"washed", g:"washing", es:"lavar", t:"reg" },
+        { b:"watch", p:"watched", pp:"watched", g:"watching", es:"ver / mirar", t:"reg" },
+        { b:"work", p:"worked", pp:"worked", g:"working", es:"trabajar", t:"reg" }
+      ];
+
+      var FORM_LABELS = { base: "Infinitivo", past: "Pasado", participle: "Participio", gerund: "Gerundio" };
+      var FORM_KEYS = { base: "b", past: "p", participle: "pp", gerund: "g" };
+
+      var state = {
+        type: "all",
+        form: "base",
+        list: VERBS.slice(),
+        idx: 0,
+        hits: 0,
+        tries: 0
+      };
+
+      var els = {
+        word: document.getElementById("cardWord"),
+        spanish: document.getElementById("cardSpanish"),
+        base: document.getElementById("cardBase"),
+        tagType: document.getElementById("tagType"),
+        tagForm: document.getElementById("tagForm"),
+        counter: document.getElementById("counter"),
+        feedback: document.getElementById("feedback"),
+        score: document.getElementById("score"),
+        speed: document.getElementById("speed"),
+        speedVal: document.getElementById("speedVal"),
+        micLabel: document.getElementById("micLabel"),
+        btnMic: document.getElementById("btnMic")
+      };
+
+      function currentVerb() { return state.list[state.idx]; }
+      function currentWord() {
+        var v = currentVerb();
+        return v[FORM_KEYS[state.form]];
+      }
+      // For speech/comparison, "was / were" -> speak and accept either part.
+      function speakText(word) { return word.split("/")[0].trim(); }
+      function alternatives(word) {
+        return word.split("/").map(function (s) { return normalize(s); });
+      }
+      function normalize(s) {
+        return s.toLowerCase().replace(/[^a-z\s]/g, "").replace(/\s+/g, " ").trim();
+      }
+
+      function applyFilter() {
+        var want = state.type === "regular" ? "reg" : state.type === "irregular" ? "irr" : "all";
+        state.list = VERBS.filter(function (v) {
+          return want === "all" || v.t === want;
+        });
+        if (state.idx >= state.list.length) state.idx = 0;
+        renderCard();
+        renderTable();
+      }
+
+      function renderCard() {
+        var v = currentVerb();
+        if (!v) return;
+        els.word.textContent = currentWord();
+        els.spanish.textContent = v.es;
+        els.tagType.textContent = v.t === "irr" ? "Irregular" : "Regular";
+        els.tagForm.textContent = FORM_LABELS[state.form];
+        els.base.innerHTML = "";
+        if (state.form !== "base") {
+          els.base.appendChild(document.createTextNode("Infinitivo: "));
+          var strong = document.createElement("strong");
+          strong.textContent = v.b;
+          els.base.appendChild(strong);
+        }
+        els.counter.textContent = (state.idx + 1) + " / " + state.list.length;
+        hideFeedback();
+      }
+
+      function showFeedback(kind, main, heard) {
+        els.feedback.className = "feedback show " + kind;
+        els.feedback.textContent = "";
+        els.feedback.appendChild(document.createTextNode(main));
+        if (heard) {
+          var span = document.createElement("span");
+          span.className = "heard";
+          span.textContent = heard;
+          els.feedback.appendChild(span);
+        }
+      }
+      function hideFeedback() {
+        els.feedback.className = "feedback";
+        els.feedback.textContent = "";
+      }
+
+      function updateScore() {
+        els.score.innerHTML = "";
+        els.score.appendChild(document.createTextNode("Aciertos: "));
+        var s1 = document.createElement("strong"); s1.textContent = state.hits;
+        els.score.appendChild(s1);
+        els.score.appendChild(document.createTextNode(" · Intentos: "));
+        var s2 = document.createElement("strong"); s2.textContent = state.tries;
+        els.score.appendChild(s2);
+      }
+
+      // ---------- Text to speech ----------
+      var enVoice = null;
+      function pickVoice() {
+        if (!("speechSynthesis" in window)) return;
+        var voices = window.speechSynthesis.getVoices();
+        enVoice = voices.filter(function (v) { return /^en[-_]/i.test(v.lang); })[0] || null;
+      }
+      if ("speechSynthesis" in window) {
+        pickVoice();
+        window.speechSynthesis.onvoiceschanged = pickVoice;
+      }
+      function speak(word, rate) {
+        if (!("speechSynthesis" in window)) {
+          showFeedback("neutral", "Tu navegador no tiene voz para leer en voz alta.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(speakText(word));
+        u.lang = "en-US";
+        if (enVoice) u.voice = enVoice;
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      }
+
+      document.getElementById("btnListen").addEventListener("click", function () {
+        speak(currentWord(), parseFloat(els.speed.value));
+      });
+      document.getElementById("btnSlow").addEventListener("click", function () {
+        speak(currentWord(), 0.55);
+      });
+      els.speed.addEventListener("input", function () {
+        els.speedVal.textContent = parseFloat(els.speed.value).toFixed(1) + "×";
+      });
+
+      // ---------- Speech recognition ----------
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var recog = null;
+      var listening = false;
+      if (!SR) {
+        els.btnMic.disabled = true;
+        els.micLabel.textContent = "Micrófono no soportado";
+      } else {
+        recog = new SR();
+        recog.lang = "en-US";
+        recog.interimResults = false;
+        recog.maxAlternatives = 3;
+
+        recog.onresult = function (ev) {
+          var target = currentWord();
+          var alts = [];
+          for (var i = 0; i < ev.results[0].length; i++) {
+            alts.push(ev.results[0][i].transcript);
+          }
+          var heard = alts[0];
+          var accepted = alternatives(target);
+          var ok = alts.some(function (a) { return accepted.indexOf(normalize(a)) !== -1; });
+          state.tries++;
+          if (ok) {
+            state.hits++;
+            showFeedback("good", "¡Muy bien! Pronunciaste \"" + speakText(target) + "\" correctamente.", "Escuché: \"" + heard + "\"");
+          } else {
+            showFeedback("bad", "Casi. La palabra es \"" + speakText(target) + "\". Escúchala e inténtalo otra vez.", "Escuché: \"" + heard + "\"");
+            speak(target, parseFloat(els.speed.value));
+          }
+          updateScore();
+        };
+        recog.onend = function () {
+          listening = false;
+          els.btnMic.classList.remove("listening");
+          els.micLabel.textContent = "Hablar y probar";
+        };
+        recog.onerror = function (ev) {
+          listening = false;
+          els.btnMic.classList.remove("listening");
+          els.micLabel.textContent = "Hablar y probar";
+          if (ev.error === "not-allowed") {
+            showFeedback("neutral", "Necesito permiso para usar el micrófono. Actívalo en tu navegador e inténtalo de nuevo.");
+          } else if (ev.error === "no-speech") {
+            showFeedback("neutral", "No escuché nada. Toca el micrófono y di la palabra en voz alta.");
+          } else if (ev.error !== "aborted") {
+            showFeedback("neutral", "Algo salió mal con el micrófono (" + ev.error + "). Inténtalo otra vez.");
+          }
+        };
+      }
+      els.btnMic.addEventListener("click", function () {
+        if (!recog) return;
+        if (listening) { recog.stop(); return; }
+        hideFeedback();
+        try {
+          recog.start();
+          listening = true;
+          els.btnMic.classList.add("listening");
+          els.micLabel.textContent = "Escuchando… di la palabra";
+        } catch (e) { /* already started */ }
+      });
+
+      // ---------- Navigation ----------
+      document.getElementById("btnNext").addEventListener("click", function () {
+        state.idx = (state.idx + 1) % state.list.length;
+        renderCard();
+      });
+      document.getElementById("btnPrev").addEventListener("click", function () {
+        state.idx = (state.idx - 1 + state.list.length) % state.list.length;
+        renderCard();
+      });
+      document.getElementById("btnShuffle").addEventListener("click", function () {
+        if (state.list.length < 2) return;
+        var next;
+        do { next = Math.floor(Math.random() * state.list.length); } while (next === state.idx);
+        state.idx = next;
+        renderCard();
+      });
+
+      // ---------- Filters ----------
+      document.querySelectorAll("[data-type]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-type]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          state.type = btn.getAttribute("data-type");
+          state.idx = 0;
+          applyFilter();
+        });
+      });
+      document.querySelectorAll("[data-form]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-form]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          state.form = btn.getAttribute("data-form");
+          renderCard();
+        });
+      });
+
+      // ---------- Table ----------
+      var speakerSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+      function makeCell(word, strong, label) {
+        var td = document.createElement("td");
+        td.setAttribute("data-label", label);
+        var div = document.createElement("div");
+        div.className = "cell";
+        var span = document.createElement("span");
+        if (strong) span.className = "word-cell";
+        span.textContent = word;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-listen";
+        btn.setAttribute("aria-label", "Escuchar " + speakText(word));
+        btn.innerHTML = speakerSVG;
+        btn.addEventListener("click", function () { speak(word, parseFloat(els.speed.value)); });
+        div.appendChild(span);
+        div.appendChild(btn);
+        td.appendChild(div);
+        return td;
+      }
+      function renderTable() {
+        var q = normalize(document.getElementById("search").value);
+        var tbody = document.getElementById("tbody");
+        tbody.textContent = "";
+        var shown = 0;
+        state.list.forEach(function (v) {
+          if (q) {
+            var hay = normalize(v.b + " " + v.p + " " + v.pp + " " + v.g + " " + v.es);
+            if (hay.indexOf(q) === -1) return;
+          }
+          shown++;
+          var tr = document.createElement("tr");
+          tr.appendChild(makeCell(v.b, true, "Infinitivo"));
+          tr.appendChild(makeCell(v.p, false, "Pasado"));
+          tr.appendChild(makeCell(v.pp, false, "Participio"));
+          tr.appendChild(makeCell(v.g, false, "Gerundio"));
+          var tdEs = document.createElement("td");
+          tdEs.setAttribute("data-label", "Español");
+          tdEs.textContent = v.es;
+          tr.appendChild(tdEs);
+          var tdType = document.createElement("td");
+          tdType.setAttribute("data-label", "Tipo");
+          var pill = document.createElement("span");
+          pill.className = "pill " + (v.t === "irr" ? "irr" : "reg");
+          pill.textContent = v.t === "irr" ? "Irregular" : "Regular";
+          tdType.appendChild(pill);
+          if (v.custom) {
+            var rm = document.createElement("button");
+            rm.type = "button";
+            rm.className = "remove-btn";
+            rm.textContent = "Quitar";
+            rm.setAttribute("aria-label", "Quitar " + v.b + " de la lista");
+            rm.addEventListener("click", function () {
+              var i = VERBS.indexOf(v);
+              if (i !== -1) VERBS.splice(i, 1);
+              applyFilter();
+            });
+            tdType.appendChild(rm);
+          }
+          tr.appendChild(tdType);
+          tbody.appendChild(tr);
+        });
+        document.getElementById("emptyMsg").hidden = shown > 0;
+      }
+      document.getElementById("search").addEventListener("input", renderTable);
+
+      // ---------- Add your own verbs ----------
+      function gerundOf(base) {
+        var w = base.toLowerCase();
+        if (w.length <= 2) return w + "ing";
+        if (/ie$/.test(w)) return w.slice(0, -2) + "ying";
+        if (/(ee|ye|oe)$/.test(w)) return w + "ing";
+        if (/[^aeiou]e$/.test(w)) return w.slice(0, -1) + "ing";
+        var groups = w.match(/[aeiou]+/g) || [];
+        if (groups.length === 1 && /[^aeiou][aeiou][^aeiouwxy]$/.test(w)) return w + w.slice(-1) + "ing";
+        return w + "ing";
+      }
+
+      var addMsg = document.getElementById("addMsg");
+      function setAddMsg(text, ok) {
+        addMsg.textContent = text;
+        addMsg.className = "add-msg " + (ok ? "ok" : "err");
+      }
+
+      function jumpToVerb(verb) {
+        var hidden = (state.type === "regular" && verb.t !== "reg") ||
+                     (state.type === "irregular" && verb.t !== "irr");
+        if (hidden) {
+          document.querySelectorAll("[data-type]").forEach(function (btn) {
+            btn.setAttribute("aria-pressed", btn.getAttribute("data-type") === "all" ? "true" : "false");
+          });
+          state.type = "all";
+        }
+        applyFilter();
+        var i = state.list.indexOf(verb);
+        if (i !== -1) { state.idx = i; renderCard(); }
+        document.getElementById("card").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      document.getElementById("fBase").addEventListener("input", function () {
+        var v = this.value.trim().toLowerCase();
+        document.getElementById("fGerund").placeholder = v ? gerundOf(v) : "opening";
+      });
+      document.getElementById("fPast").addEventListener("input", function () {
+        var v = this.value.trim().toLowerCase();
+        document.getElementById("fPart").placeholder = v || "opened";
+      });
+
+      function tryAddVerb(verb, say) {
+        for (var i = 0; i < VERBS.length; i++) {
+          if (VERBS[i].b === verb.b) {
+            say("\"" + verb.b + "\" ya está en la lista; te lo muestro en la tarjeta.", false);
+            jumpToVerb(VERBS[i]);
+            return false;
+          }
+        }
+        VERBS.push(verb);
+        say("Listo: \"" + verb.b + "\" se agregó. Ya está en la tarjeta para que lo practiques.", true);
+        jumpToVerb(verb);
+        return true;
+      }
+
+      document.getElementById("addForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var b = document.getElementById("fBase").value.trim().toLowerCase();
+        var p = document.getElementById("fPast").value.trim().toLowerCase();
+        if (!b || !p) {
+          setAddMsg("Escribe al menos el infinitivo y el pasado (ej. open, opened).", false);
+          return;
+        }
+        var verb = {
+          b: b,
+          p: p,
+          pp: document.getElementById("fPart").value.trim().toLowerCase() || p,
+          g: document.getElementById("fGerund").value.trim().toLowerCase() || gerundOf(b),
+          es: document.getElementById("fSpanish").value.trim() || "—",
+          t: document.getElementById("fType").value,
+          custom: true
+        };
+        if (tryAddVerb(verb, setAddMsg)) {
+          this.reset();
+          document.getElementById("fGerund").placeholder = "opening";
+          document.getElementById("fPart").placeholder = "opened";
+        }
+      });
+
+      // ---------- Quick entry: "open, opened" ----------
+      var quickMsg = document.getElementById("quickMsg");
+      function setQuickMsg(text, ok) {
+        quickMsg.textContent = text;
+        quickMsg.className = "add-msg " + (ok ? "ok" : "err");
+      }
+      function quickAddVerb() {
+        var raw = document.getElementById("quickVerb").value.trim().toLowerCase();
+        var parts = raw.split(/[,\s]+/).filter(function (s) { return s.length > 0; });
+        if (parts.length < 2) {
+          setQuickMsg("Escribe el infinitivo y el pasado, por ejemplo: open, opened.", false);
+          return;
+        }
+        var b = parts[0];
+        var p = parts[1];
+        var verb = {
+          b: b,
+          p: p,
+          pp: parts[2] || p,
+          g: parts[3] || gerundOf(b),
+          es: "—",
+          t: /ed$/.test(p) ? "reg" : "irr",
+          custom: true
+        };
+        if (tryAddVerb(verb, setQuickMsg)) {
+          document.getElementById("quickVerb").value = "";
+        }
+      }
+      document.getElementById("quickAdd").addEventListener("click", quickAddVerb);
+      document.getElementById("quickVerb").addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); quickAddVerb(); }
+      });
+
+      applyFilter();
+      updateScore();
+    </script>
+  </body>
+</html>
