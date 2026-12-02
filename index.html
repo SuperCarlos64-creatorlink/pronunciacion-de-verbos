@@ -220,6 +220,7 @@
         font-size: 1.55rem; margin: 0 0 4px;
       }
       section.list > p { color: var(--ink-soft); margin: 0 0 14px; }
+      .io-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
       .search { margin-bottom: 14px; }
       .search input {
         width: 100%; padding: 11px 15px; border-radius: 12px;
@@ -272,7 +273,7 @@
     <div class="wrap">
       <header class="hero">
         <h1>Pronunciación de Verbos</h1>
-        <p>Escucha cómo se pronuncia cada verbo en inglés, repítelo en voz alta con el micrófono y la página te dice si lo dijiste bien. Practica el infinitivo — siempre con <strong>to</strong>: to go, to eat, to open —, el pasado, el participio y el gerundio, con verbos regulares e irregulares.</p>
+        <p>Tu lista empieza vacía: agrega los verbos que quieras practicar, escucha cómo se pronuncian en inglés, repítelos en voz alta con el micrófono y la página te dice si lo dijiste bien. Practica el infinitivo — siempre con <strong>to</strong>: to go, to eat, to open —, el pasado, el participio y el gerundio, con verbos regulares e irregulares.</p>
       </header>
 
       <section class="add quick">
@@ -283,7 +284,7 @@
             <input type="text" id="quickVerb" placeholder="open" autocomplete="off" autocapitalize="none" aria-label="Escribe tu verbo, por ejemplo open" />
             <button type="button" class="btn primary" id="quickAdd">+ Agregar</button>
           </div>
-          <p class="quick-note">Todos los verbos principales se muestran con <strong>to</strong> al principio: <strong>to open</strong>, <strong>to sleep</strong>… Si el verbo ya está en la lista de abajo, se usan sus formas correctas y su significado, también si es irregular. Para escribir todas las formas a mano, usa el formulario completo más abajo.</p>
+          <p class="quick-note">Todos los verbos principales se muestran con <strong>to</strong> al principio: <strong>to open</strong>, <strong>to sleep</strong>… La página conoce las formas y el significado de los verbos más comunes, también de los irregulares: si escribes <strong>sweep</strong>, pone <strong>swept</strong> solo, sin que tengas que escribirlo. Si es un verbo poco común, completa las formas como si fuera regular y el significado lo puedes escribir en el formulario completo de abajo.</p>
           <div class="quick-msg-wrap"><span class="add-msg" id="quickMsg" role="status" aria-live="polite"></span></div>
         </div>
       </section>
@@ -310,11 +311,11 @@
 
       <div class="card" id="card">
         <div class="meta">
-          <span class="tag type" id="tagType">Irregular</span>
+          <span class="tag type" id="tagType">Verbo</span>
           <span class="tag form" id="tagForm">Infinitivo</span>
         </div>
-        <p class="spanish" id="cardSpanish">dormir</p>
-        <p class="word" id="cardWord">to sleep</p>
+        <p class="spanish" id="cardSpanish"></p>
+        <p class="word" id="cardWord">Agrega tu primer verbo</p>
         <p class="base" id="cardBase"></p>
 
         <div class="actions">
@@ -342,7 +343,7 @@
 
         <div class="nav-row">
           <button type="button" class="btn" id="btnPrev">← Anterior</button>
-          <span class="counter" id="counter">1 / 54</span>
+          <span class="counter" id="counter">0 / 0</span>
           <button type="button" class="btn" id="btnShuffle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
             Aleatorio
@@ -388,8 +389,21 @@
       </section>
 
       <section class="list">
-        <h2>Lista de verbos</h2>
-        <p>La misma tabla de tu hoja: el infinitivo con <strong>to</strong>, pasado, participio, gerundio y significado en español. Toca el altavoz de cualquier palabra para escucharla.</p>
+        <h2>Mi lista de verbos</h2>
+        <p>Aquí solo están los verbos que tú agregas: el infinitivo con <strong>to</strong>, pasado, participio, gerundio y significado en español. Toca el altavoz de cualquier palabra para escucharla.</p>
+        <div class="io-row">
+          <button type="button" class="btn" id="btnExport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+            Descargar mi lista
+          </button>
+          <button type="button" class="btn" id="btnImport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14V3"/><path d="m7 7 5-5 5 5"/><path d="M4 21h16"/></svg>
+            Cargar mi lista
+          </button>
+          <input type="file" id="importFile" accept=".txt,text/plain" hidden />
+          <span class="add-msg" id="ioMsg" role="status" aria-live="polite"></span>
+        </div>
+        <p class="quick-note">Tus verbos se quedan en la página mientras la tienes abierta. Para no perderlos al cerrarla, descarga tu lista en un archivo y vuelve a cargarla cuando regreses.</p>
         <div class="search">
           <input type="search" id="search" placeholder="Buscar un verbo… (ej. go, dormir, write)" aria-label="Buscar un verbo" />
         </div>
@@ -407,18 +421,22 @@
             </thead>
             <tbody id="tbody"></tbody>
           </table>
-          <p class="empty" id="emptyMsg" hidden>Ningún verbo coincide con tu búsqueda.</p>
+          <p class="empty" id="emptyMsg" hidden>Tu lista está vacía. Agrega tu primer verbo en la casilla de arriba.</p>
         </div>
       </section>
 
       <footer>
-        <p>El botón de micrófono usa el reconocimiento de voz del navegador: funciona mejor en Chrome y necesita que aceptes el permiso de micrófono. Para que te detecte bien, acércate el teléfono, di la palabra completa y clara, sin ruido alrededor; en el infinitivo puedes decirla con o sin el «to». Si tu navegador no lo soporta, igual puedes practicar escuchando y repitiendo en voz alta.</p>
+        <p>El botón de micrófono usa el reconocimiento de voz del navegador: funciona mejor en Chrome y necesita que aceptes el permiso de micrófono. Si abriste la página desde WhatsApp y el micrófono no responde, ábrela en Chrome con el mismo enlace: el navegador interno de WhatsApp limita el micrófono. Para que te detecte bien, acércate el teléfono, di la palabra completa y clara, sin ruido alrededor; en el infinitivo puedes decirla con o sin el «to». Si tu navegador no lo soporta, igual puedes practicar escuchando y repitiendo en voz alta.</p>
       </footer>
     </div>
 
     <script>
+      // Built-in dictionary, used ONLY to complete a verb's forms and its
+      // Spanish meaning when the user adds it (sweep -> swept). These verbs
+      // are NOT in the practice list: the list starts empty and holds only
+      // the verbs the user adds.
       // type: "irr" irregular, "reg" regular
-      var VERBS = [
+      var DICT = [
         // ---- Irregulares ----
         { b:"be", p:"was / were", pp:"been", g:"being", es:"ser / estar", t:"irr" },
         { b:"become", p:"became", pp:"become", g:"becoming", es:"llegar a ser", t:"irr" },
@@ -492,13 +510,16 @@
         { b:"work", p:"worked", pp:"worked", g:"working", es:"trabajar", t:"reg" }
       ];
 
+      // The user's own list. Starts empty: no base verbs.
+      var userVerbs = [];
+
       var FORM_LABELS = { base: "Infinitivo", past: "Pasado", participle: "Participio", gerund: "Gerundio" };
       var FORM_KEYS = { base: "b", past: "p", participle: "pp", gerund: "g" };
 
       var state = {
         type: "all",
         form: "base",
-        list: VERBS.slice(),
+        list: [],
         idx: 0,
         hits: 0,
         tries: 0
@@ -516,7 +537,12 @@
         speed: document.getElementById("speed"),
         speedVal: document.getElementById("speedVal"),
         micLabel: document.getElementById("micLabel"),
-        btnMic: document.getElementById("btnMic")
+        btnMic: document.getElementById("btnMic"),
+        btnListen: document.getElementById("btnListen"),
+        btnSlow: document.getElementById("btnSlow"),
+        btnPrev: document.getElementById("btnPrev"),
+        btnNext: document.getElementById("btnNext"),
+        btnShuffle: document.getElementById("btnShuffle")
       };
 
       function currentVerb() { return state.list[state.idx]; }
@@ -552,6 +578,22 @@
           add(bare);
           add("to " + bare);
           (HOMOPHONES[normalize(bare)] || []).forEach(add);
+          // The recognizer often drops the -ed sound of the past tense:
+          // "opened" heard as "open", "stopped" as "stop", "studied" as "study".
+          if (/ed$/.test(bare)) {
+            var stem = bare.slice(0, -2);
+            add(stem);
+            add(bare.slice(0, -1));
+            if (/ied$/.test(bare)) add(bare.slice(0, -3) + "y");
+            if (stem.length > 1 && stem.charAt(stem.length - 1) === stem.charAt(stem.length - 2)) add(stem.slice(0, -1));
+          }
+          // Same for the gerund: "running" heard as "run", "making" as "make".
+          if (/ing$/.test(bare)) {
+            var gstem = bare.slice(0, -3);
+            add(gstem);
+            add(gstem + "e");
+            if (gstem.length > 1 && gstem.charAt(gstem.length - 1) === gstem.charAt(gstem.length - 2)) add(gstem.slice(0, -1));
+          }
         });
         return set;
       }
@@ -569,21 +611,45 @@
         }
         return prev[n];
       }
-      // A word counts as detected when it matches exactly, or when it is only
-      // a letter or two off on a longer word (the recognizer often swaps a
-      // letter or drops the final -ed sound).
+      // How close what was heard is to the target, 0..1, best over all
+      // accepted spellings. Used for the precision percentage.
+      function similarity(heard, accepted) {
+        var h = normalize(heard).replace(/^to\s+/, "").replace(/\s/g, "");
+        if (!h) return 0;
+        var best = 0;
+        accepted.forEach(function (a) {
+          var t = a.replace(/\s/g, "");
+          if (!t) return;
+          if (h === t) { best = 1; return; }
+          var d = editDistance(h, t);
+          if (d >= 90) return;
+          var s = 1 - d / Math.max(h.length, t.length);
+          if (s > best) best = s;
+        });
+        return best;
+      }
+      // A word counts as detected when it matches exactly (short words like
+      // "go", "be" or "do" included), when it appears as one word of what
+      // was heard, or when it is only a letter or two off on a longer word
+      // (the recognizer often swaps a letter or cuts the ending).
       function matchesTarget(heard, accepted) {
         var h = normalize(heard);
         if (!h) return false;
         var variants = [h, h.replace(/^to\s+/, ""), h.replace(/^(the|a|an)\s+/, "")];
+        h.split(" ").forEach(function (w) {
+          if (w && variants.indexOf(w) === -1) variants.push(w);
+        });
         for (var i = 0; i < variants.length; i++) {
           var v = variants[i].replace(/\s/g, "");
-          if (v.length < 3) continue;
+          if (!v) continue;
           for (var j = 0; j < accepted.length; j++) {
             var a = accepted[j].replace(/\s/g, "");
             if (v === a) return true;
-            var tol = a.length >= 6 ? 2 : a.length >= 4 ? 1 : 0;
+            if (v.length < 3 || a.length < 3) continue;
+            var tol = a.length >= 5 ? 2 : a.length >= 4 ? 1 : 0;
             if (tol && v.charAt(0) === a.charAt(0) && editDistance(v, a) <= tol) return true;
+            if (a.length >= 4 && Math.abs(v.length - a.length) <= 2 &&
+                (v.indexOf(a) === 0 || a.indexOf(v) === 0)) return true;
           }
         }
         return false;
@@ -591,7 +657,7 @@
 
       function applyFilter() {
         var want = state.type === "regular" ? "reg" : state.type === "irregular" ? "irr" : "all";
-        state.list = VERBS.filter(function (v) {
+        state.list = userVerbs.filter(function (v) {
           return want === "all" || v.t === want;
         });
         if (state.idx >= state.list.length) state.idx = 0;
@@ -601,7 +667,22 @@
 
       function renderCard() {
         var v = currentVerb();
-        if (!v) return;
+        var empty = !v;
+        els.btnListen.disabled = empty;
+        els.btnSlow.disabled = empty;
+        els.btnMic.disabled = empty || !recog;
+        els.btnPrev.disabled = empty;
+        els.btnNext.disabled = empty;
+        els.btnShuffle.disabled = empty;
+        document.querySelector(".card .meta").style.display = empty ? "none" : "";
+        if (empty) {
+          els.word.textContent = "Agrega tu primer verbo";
+          els.spanish.textContent = "Escríbelo en la casilla de arriba y aparecerá aquí para practicarlo con voz y micrófono.";
+          els.base.textContent = "";
+          els.counter.textContent = "0 / 0";
+          hideFeedback();
+          return;
+        }
         els.word.textContent = displayWord();
         els.spanish.textContent = v.es;
         els.tagType.textContent = v.t === "irr" ? "Irregular" : "Regular";
@@ -648,7 +729,8 @@
       function pickVoice() {
         if (!("speechSynthesis" in window)) return;
         var voices = window.speechSynthesis.getVoices();
-        enVoice = voices.filter(function (v) { return /^en[-_]/i.test(v.lang); })[0] || null;
+        enVoice = voices.filter(function (v) { return /^en[-_]US/i.test(v.lang); })[0] ||
+                  voices.filter(function (v) { return /^en[-_]/i.test(v.lang); })[0] || null;
       }
       if ("speechSynthesis" in window) {
         pickVoice();
@@ -688,7 +770,7 @@
         recog = new SR();
         recog.lang = "en-US";
         recog.interimResults = false;
-        recog.maxAlternatives = 5;
+        recog.maxAlternatives = 10;
 
         recog.onresult = function (ev) {
           var target = currentWord();
@@ -700,12 +782,19 @@
           var heard = alts[0];
           var accepted = acceptedForms(target);
           var ok = alts.some(function (a) { return matchesTarget(a, accepted); });
+          var sim = 0;
+          alts.forEach(function (a) {
+            var s = similarity(a, accepted);
+            if (s > sim) sim = s;
+          });
+          if (!ok && sim >= 0.85) ok = true;
+          var heardLine = "Escuché: \"" + heard + "\" · Precisión aproximada: " + Math.round(sim * 100) + "%";
           state.tries++;
           if (ok) {
             state.hits++;
-            showFeedback("good", "¡Muy bien! Pronunciaste \"" + shown + "\" correctamente.", "Escuché: \"" + heard + "\"");
+            showFeedback("good", "¡Muy bien! Pronunciaste \"" + shown + "\" correctamente.", heardLine);
           } else {
-            showFeedback("bad", "Casi. La palabra es \"" + shown + "\". Escúchala e inténtalo otra vez.", "Escuché: \"" + heard + "\"");
+            showFeedback("bad", "Casi. La palabra es \"" + shown + "\". Escúchala e inténtalo otra vez.", heardLine);
             speak(shown, parseFloat(els.speed.value));
           }
           updateScore();
@@ -823,23 +912,26 @@
           pill.className = "pill " + (v.t === "irr" ? "irr" : "reg");
           pill.textContent = v.t === "irr" ? "Irregular" : "Regular";
           tdType.appendChild(pill);
-          if (v.custom) {
-            var rm = document.createElement("button");
-            rm.type = "button";
-            rm.className = "remove-btn";
-            rm.textContent = "Quitar";
-            rm.setAttribute("aria-label", "Quitar " + v.b + " de la lista");
-            rm.addEventListener("click", function () {
-              var i = VERBS.indexOf(v);
-              if (i !== -1) VERBS.splice(i, 1);
-              applyFilter();
-            });
-            tdType.appendChild(rm);
-          }
+          var rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "remove-btn";
+          rm.textContent = "Quitar";
+          rm.setAttribute("aria-label", "Quitar " + v.b + " de la lista");
+          rm.addEventListener("click", function () {
+            var i = userVerbs.indexOf(v);
+            if (i !== -1) userVerbs.splice(i, 1);
+            if (state.idx >= state.list.length) state.idx = 0;
+            applyFilter();
+          });
+          tdType.appendChild(rm);
           tr.appendChild(tdType);
           tbody.appendChild(tr);
         });
-        document.getElementById("emptyMsg").hidden = shown > 0;
+        var em = document.getElementById("emptyMsg");
+        em.hidden = shown > 0;
+        em.textContent = userVerbs.length === 0
+          ? "Tu lista está vacía. Agrega tu primer verbo en la casilla de arriba."
+          : (q ? "Ningún verbo coincide con tu búsqueda." : "Todavía no agregas verbos de este tipo.");
       }
       document.getElementById("search").addEventListener("input", renderTable);
 
@@ -872,8 +964,8 @@
       // Look a verb up in the list: if it is there, its real forms and its
       // Spanish meaning are used automatically (irregulars included).
       function dictVerb(base) {
-        for (var i = 0; i < VERBS.length; i++) {
-          if (VERBS[i].b === base) return VERBS[i];
+        for (var i = 0; i < DICT.length; i++) {
+          if (DICT[i].b === base) return DICT[i];
         }
         return null;
       }
@@ -903,20 +995,30 @@
         var v = cleanBase(this.value);
         document.getElementById("fGerund").placeholder = v ? gerundOf(v) : "opening";
       });
+      // When the verb is a known one, preview its real forms and type.
+      document.getElementById("fBase").addEventListener("change", function () {
+        var known = dictVerb(cleanBase(this.value));
+        if (!known) return;
+        document.getElementById("fType").value = known.t;
+        document.getElementById("fPast").placeholder = known.p;
+        document.getElementById("fPart").placeholder = known.pp;
+        document.getElementById("fGerund").placeholder = known.g;
+        document.getElementById("fSpanish").placeholder = known.es;
+      });
       document.getElementById("fPast").addEventListener("input", function () {
         var v = this.value.trim().toLowerCase();
         document.getElementById("fPart").placeholder = v || "opened";
       });
 
       function tryAddVerb(verb, say) {
-        for (var i = 0; i < VERBS.length; i++) {
-          if (VERBS[i].b === verb.b) {
-            say("\"to " + verb.b + "\" ya está en la lista; te lo muestro en la tarjeta.", false);
-            jumpToVerb(VERBS[i]);
+        for (var i = 0; i < userVerbs.length; i++) {
+          if (userVerbs[i].b === verb.b) {
+            say("\"to " + verb.b + "\" ya está en tu lista; te lo muestro en la tarjeta.", false);
+            jumpToVerb(userVerbs[i]);
             return false;
           }
         }
-        VERBS.push(verb);
+        userVerbs.push(verb);
         say("Listo: \"to " + verb.b + "\" se agregó con sus formas (" + verb.p + ", " + verb.pp + ", " + verb.g + "). Ya está en la tarjeta para que lo practiques.", true);
         jumpToVerb(verb);
         return true;
@@ -938,7 +1040,7 @@
           pp: document.getElementById("fPart").value.trim().toLowerCase() || (known && !pField ? known.pp : p),
           g: document.getElementById("fGerund").value.trim().toLowerCase() || (known ? known.g : gerundOf(b)),
           es: document.getElementById("fSpanish").value.trim() || (known ? known.es : "—"),
-          t: document.getElementById("fType").value,
+          t: known ? known.t : document.getElementById("fType").value,
           custom: true
         };
         if (tryAddVerb(verb, setAddMsg)) {
@@ -982,6 +1084,72 @@
       document.getElementById("quickAdd").addEventListener("click", quickAddVerb);
       document.getElementById("quickVerb").addEventListener("keydown", function (ev) {
         if (ev.key === "Enter") { ev.preventDefault(); quickAddVerb(); }
+      });
+
+      // ---------- Download / load the list as a file ----------
+      // This static page has no server to keep the verbs on, so the list
+      // can be saved to a small text file and loaded back on return.
+      var ioMsg = document.getElementById("ioMsg");
+      function setIoMsg(text, ok) {
+        ioMsg.textContent = text;
+        ioMsg.className = "add-msg " + (ok ? "ok" : "err");
+      }
+      document.getElementById("btnExport").addEventListener("click", function () {
+        if (!userVerbs.length) {
+          setIoMsg("Tu lista está vacía: agrega un verbo primero.", false);
+          return;
+        }
+        var lines = ["# Mis verbos - una linea por verbo: infinitivo, pasado, participio, gerundio, espanol, tipo"];
+        userVerbs.forEach(function (v) {
+          lines.push([v.b, v.p, v.pp, v.g, v.es, v.t === "irr" ? "irregular" : "regular"].join(", "));
+        });
+        var blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "mis-verbos.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        setIoMsg("Lista descargada (" + userVerbs.length + " verbos). Guárdala y cárgala cuando vuelvas.", true);
+      });
+      document.getElementById("btnImport").addEventListener("click", function () {
+        document.getElementById("importFile").click();
+      });
+      document.getElementById("importFile").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var added = 0;
+          String(reader.result).split(/\r?\n/).forEach(function (line) {
+            line = line.trim();
+            if (!line || line.charAt(0) === "#") return;
+            var parts = line.split(",").map(function (s) { return s.trim().toLowerCase(); });
+            var b = cleanBase(parts[0] || "");
+            if (!b) return;
+            for (var i = 0; i < userVerbs.length; i++) {
+              if (userVerbs[i].b === b) return;
+            }
+            var known = dictVerb(b);
+            var p = parts[1] || (known ? known.p : pastOf(b));
+            userVerbs.push({
+              b: b,
+              p: p,
+              pp: parts[2] || (known && !parts[1] ? known.pp : p),
+              g: parts[3] || (known ? known.g : gerundOf(b)),
+              es: parts[4] || (known ? known.es : "—"),
+              t: /irr/.test(parts[5] || "") ? "irr" : (known ? known.t : "reg"),
+              custom: true
+            });
+            added++;
+          });
+          state.idx = 0;
+          applyFilter();
+          setIoMsg(added ? "Se cargaron " + added + " verbos a tu lista." : "No se encontró ningún verbo nuevo en ese archivo.", added > 0);
+        };
+        reader.readAsText(file);
       });
 
       applyFilter();
